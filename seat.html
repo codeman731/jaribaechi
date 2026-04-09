@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>랜덤 반 자리 배치도</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --bg-color: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 { color: #333; margin-bottom: 1.5rem; }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        label { font-size: 0.8rem; color: #666; margin-bottom: 5px; }
+
+        input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 80px;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 10px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background 0.3s;
+            margin-top: 18px;
+        }
+
+        button:hover { background-color: #357abd; }
+
+        /* 칠판 표시 */
+        .blackboard {
+            width: 60%;
+            margin: 30px auto;
+            padding: 10px;
+            background: #2d3e50;
+            color: white;
+            border: 5px solid #8b4513;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        /* 자리 배치 그리드 */
+        .seating-area {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .seat {
+            width: 60px;
+            height: 60px;
+            background-color: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media print {
+            .input-section, button { display: none; }
+            .container { box-shadow: none; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏫 랜덤 자리 배치</h1>
+
+    <div class="input-section">
+        <div class="input-group">
+            <label for="maxNumber">총 인원(번)</label>
+            <input type="number" id="maxNumber" value="25" min="1">
+        </div>
+        <div class="input-group">
+            <label for="cols">가로 줄 수</label>
+            <input type="number" id="cols" value="5" min="1">
+        </div>
+        <button onclick="startPlacement()">자리 배치하기</button>
+    </div>
+
+    <div class="blackboard"> 칠판 </div>
+
+    <div id="seatingChart" class="seating-area">
+        <!-- 자리가 여기에 생성됩니다 -->
+    </div>
+</div>
+
+<script>
+    function startPlacement() {
+        const maxNum = parseInt(document.getElementById('maxNumber').value);
+        const cols = parseInt(document.getElementById('cols').value);
+        const chart = document.getElementById('seatingChart');
+
+        if (maxNum < 16) {
+            alert("총 인원이 16명보다 적습니다!");
+            return;
+        }
+
+        // 1. 16번을 제외한 번호 리스트 만들기
+        let numbers = [];
+        for (let i = 1; i <= maxNum; i++) {
+            if (i !== 16) numbers.push(i);
+        }
+
+        // 2. 나머지 번호들 랜덤하게 섞기
+        for (let i = numbers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+        }
+
+        // 3. 16번이 들어갈 '뒷자리' 범위 정하기
+        // 마지막 줄(가로 줄 수만큼의 칸들) 중에서 랜덤한 위치 선정
+        // 인덱스는 0부터 시작하므로, (전체 개수 - 가로 줄 수) ~ (전체 개수 - 1) 사이
+        const lastRowStart = Math.max(0, maxNum - cols); 
+        const randomBackIndex = Math.floor(Math.random() * (maxNum - lastRowStart)) + lastRowStart;
+
+        // 4. 계산된 뒷자리 위치에 16번 끼워넣기
+        numbers.splice(randomBackIndex, 0, 16);
+
+        // 5. 화면에 그리기
+        chart.innerHTML = '';
+        chart.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+        numbers.forEach((num) => {
+            const seat = document.createElement('div');
+            seat.className = 'seat';
+            if (num === 16) seat.classList.add('special-seat'); // 16번은 특별 표시
+            seat.innerText = num;
+            chart.appendChild(seat);
+        });
+    }
+</script>
+
+</body>
+</html>
